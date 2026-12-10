@@ -88,9 +88,22 @@ v-app
                     | .
                   | )
           v-spacer
-          v-col(cols='auto')
+          v-col(cols='auto', class='d-flex align-center ga-2')
             v-btn(
-              style='float: right; text-transform: none',
+              v-if='showDonationLink',
+              to='/spenden/',
+              color='info',
+              variant='flat',
+              :size='mdAndUp ? "small" : "x-small"',
+              style='color: #17364b; text-transform: none',
+              aria-label='Spendenkampagne'
+            )
+              v-icon.ml-n1.mr-n1(size='small', :icon='mdiHeart')
+              span.pl-2.text-subtitle-2.font-weight-medium(
+                style='text-transform: none',
+                v-show='mdAndUp'
+              ) Spendenkampagne
+            v-btn(
               to='/krisenintervention/',
               color='error',
               variant='flat',
@@ -234,6 +247,9 @@ v-app
             v-list-item.ml-n4(to='/kalender')
               v-list-item-title
                 | Kalender
+            v-list-item.ml-n4(to='/spenden/')
+              v-list-item-title
+                | Spenden
             v-list-item.ml-n4(to='/teilnahmebedingungen/')
               v-list-item-title
                 | Teilnahmebedingungen
@@ -257,6 +273,7 @@ import {
   mdiInstagram,
   mdiYoutube,
   mdiAlarmLight,
+  mdiHeart,
   mdiChevronUp,
   mdiPostOutline,
   mdiCalendar,
@@ -286,6 +303,13 @@ const navActive = (prefix: string) => route.path.startsWith(prefix)
 
 const { mdAndUp } = useDisplay()
 const goTo = useGoTo()
+const { data: donationSettings } = await useAsyncData(
+  'spendenkampagne-navigation',
+  () => queryCollection('spendenkampagne').first(),
+)
+const showDonationLink = computed(
+  () => donationSettings.value?.navigation?.showDonationLink !== false,
+)
 
 // could be optimized
 const losungen = ref<Losungen | null>(null)

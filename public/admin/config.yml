@@ -54,6 +54,67 @@ collections:
                   format: 'YYYY-MM-DDTHH:mm:SSZ',
                   picker_utc: false,
                 }
+      - name: 'spendenkampagne'
+        label: 'Spendenkampagne'
+        file: 'content/spendenkampagne.yml'
+        description: 'Kampagnen und allgemeine Spenden konfigurieren. Kampagnen erscheinen über dem Bereich für reguläre Spenden.'
+        fields:
+          - label: 'Navigation'
+            name: 'navigation'
+            widget: 'object'
+            fields:
+              - { label: 'Spenden-Link in der Navigation anzeigen', name: 'showDonationLink', widget: 'boolean', default: true, required: false }
+          - label: 'Spendenkampagnen'
+            name: 'campaigns'
+            widget: 'list'
+            required: false
+            label_singular: 'Spendenkampagne'
+            summary: '{{fields.title}}'
+            fields:
+              - { label: 'Überschrift', name: 'title', widget: 'string' }
+              - { label: 'Einleitung', name: 'intro', widget: 'text' }
+              - { label: 'Beschreibung', name: 'description', widget: 'text', required: false }
+              - { label: 'Spendenziel in Euro', name: 'target', widget: 'number', value_type: 'int', min: 1 }
+              - { label: 'Stand der Zahlen', name: 'updatedAt', widget: 'string', hint: 'Format: TT.MM.JJJJ' }
+              - label: 'Spendenkonto für diese Kampagne'
+                name: 'donation'
+                widget: 'object'
+                collapsed: true
+                required: false
+                fields:
+                  - { label: 'Bank', name: 'bankName', widget: 'string', required: false }
+                  - { label: 'IBAN', name: 'iban', widget: 'string', required: false }
+                  - { label: 'BIC', name: 'bic', widget: 'string', required: false }
+                  - { label: 'Verwendungszweck', name: 'purpose', widget: 'string', required: false, hint: 'Vor Veröffentlichung mit der Geschäftsstelle abstimmen.' }
+              - label: 'Kontakt (optional)'
+                name: 'contact'
+                widget: 'object'
+                collapsed: true
+                required: false
+                fields:
+                  - { label: 'Name', name: 'name', widget: 'string', required: false }
+                  - { label: 'E-Mail', name: 'email', widget: 'string', required: false }
+                  - { label: 'Telefon', name: 'phone', widget: 'string', required: false }
+                  - { label: 'Foto', name: 'photo', widget: 'image', required: false, media_folder: '/static/spendenkampagne', public_folder: 'spendenkampagne', choose_url: false, allow_multiple: false }
+              - label: 'Finanzierungsquellen'
+                name: 'sources'
+                widget: 'list'
+                label_singular: 'Finanzierungsquelle'
+                summary: '{{fields.name}} · {{fields.amount}} €'
+                fields:
+                  - { label: 'Name', name: 'name', widget: 'string' }
+                  - { label: 'Betrag in Euro', name: 'amount', widget: 'number', value_type: 'int', min: 0 }
+                  - { label: 'Farbe', name: 'color', widget: 'color', enableAlpha: false }
+          - label: 'Reguläre Spenden (immer am Seitenende)'
+            name: 'regularDonations'
+            widget: 'object'
+            fields:
+              - { label: 'Überschrift', name: 'title', widget: 'string' }
+              - { label: 'Beschreibung', name: 'description', widget: 'text', required: false }
+              - { label: 'Bank', name: 'bankName', widget: 'string', required: false }
+              - { label: 'IBAN', name: 'iban', widget: 'string', required: false }
+              - { label: 'BIC', name: 'bic', widget: 'string', required: false }
+              - { label: 'Verwendungszweck', name: 'purpose', widget: 'string', required: false }
 
   - name: 'downloads'
     label: 'Downloads'

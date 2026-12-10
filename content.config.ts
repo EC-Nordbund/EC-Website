@@ -149,6 +149,64 @@ const downloads = defineCollection({
     .passthrough(),
 })
 
+const spendenkampagne = defineCollection({
+  type: 'data',
+  source: 'spendenkampagne.yml',
+  schema: z
+    .object({
+      navigation: z
+        .object({ showDonationLink: z.boolean().optional() })
+        .optional(),
+      campaigns: z
+        .array(
+          z.object({
+            title: looseString.optional(),
+            intro: looseString.optional(),
+            description: looseString.optional(),
+            target: looseNumber,
+            updatedAt: looseString.optional(),
+            donation: z
+              .object({
+                bankName: looseString.optional(),
+                iban: looseString.optional(),
+                bic: looseString.optional(),
+                purpose: looseString.optional(),
+              })
+              .optional(),
+            contact: z
+              .object({
+                name: looseString.optional(),
+                email: looseString.optional(),
+                phone: looseString.optional(),
+                photo: looseString.optional(),
+              })
+              .optional(),
+            sources: z
+              .array(
+                z.object({
+                  name: looseString.optional(),
+                  amount: looseNumber,
+                  color: looseString.optional(),
+                }),
+              )
+              .optional(),
+          }),
+        )
+        .optional(),
+      regularDonations: z
+        .object({
+          title: looseString.optional(),
+          description: looseString.optional(),
+          bankName: looseString.optional(),
+          iban: looseString.optional(),
+          bic: looseString.optional(),
+          purpose: looseString.optional(),
+        })
+        .optional(),
+    })
+    .passthrough(),
+})
+
 // NICHT aufgenommen (bewusst, kein Glob trifft sie): api/**, packages.json,
 // old-news-slugs.json, startseite.yml, pages/**
 export default defineContentConfig({
@@ -163,5 +221,6 @@ export default defineContentConfig({
     orte,
     downloads,
     anmeldephase,
+    spendenkampagne,
   },
 })
