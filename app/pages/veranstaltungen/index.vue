@@ -1,6 +1,9 @@
 <template lang="pug">
 v-container
-  h1 Freizeiten & Events
+  .d-flex.flex-wrap.align-center.ga-3.mb-2
+    h1 Freizeiten & Events
+    v-spacer
+    ec-ansicht-wechsel(aktiv="liste")
   //- TODO: filter by age
   v-row(v-if="veranstaltungen")
     v-col(cols="12" sm="6" md="4")
