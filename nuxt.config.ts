@@ -285,8 +285,8 @@ export default defineNuxtConfig({
         ctx.routes.add(`/orte/${stem}`)
       }
 
-      // Jahreskalender: bewusst nicht im Menü verlinkt, deshalb findet der
-      // Crawler ihn nicht.
+      // Jahreskalender: explizit, unabhängig davon, ob der Crawler ihn über
+      // die Links (Veranstaltungen, Footer) findet.
       ctx.routes.add('/kalender')
 
       // Statische Seiten explizit (Crawler-unabhängig)
