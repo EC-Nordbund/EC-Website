@@ -244,6 +244,9 @@ v-app
             v-list-item.ml-n4(to='/downloads/')
               v-list-item-title
                 | Downloads
+            v-list-item.ml-n4(to='/spenden/')
+              v-list-item-title
+                | Spenden
             v-list-item.ml-n4(to='/teilnahmebedingungen/')
               v-list-item-title
                 | Teilnahmebedingungen
