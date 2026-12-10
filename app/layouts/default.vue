@@ -145,7 +145,7 @@ v-app
               variant='text',
               to='/veranstaltungen/',
               color='primary',
-              :active='navActive("/veranstaltungen")'
+              :active='navActive("/veranstaltungen") || navActive("/kalender")'
             )
               span.text-subtitle-1.text-capitalize.font-weight-medium Veranstaltungen
 
@@ -244,6 +244,9 @@ v-app
             v-list-item.ml-n4(to='/downloads/')
               v-list-item-title
                 | Downloads
+            v-list-item.ml-n4(to='/kalender')
+              v-list-item-title
+                | Kalender
             v-list-item.ml-n4(to='/spenden/')
               v-list-item-title
                 | Spenden

@@ -4,7 +4,10 @@
 //- Seite stand dadurch deutlich weiter innen als die Kopfzeile. Die Klasse ist
 //- die dafuer vorgesehene Ausnahme (global.scss, Zeile 25).
 v-container.container--wide
-  h1.mb-1 Kalender
+  .d-flex.flex-wrap.align-center.ga-3.mb-1
+    h1 Kalender
+    v-spacer
+    ec-ansicht-wechsel(aktiv="kalender")
   p.text-medium-emphasis.mb-4
     | Alle Freizeiten und Veranstaltungen am Stück — ab {{ fensterText }}.
     |  Jeder Balken führt zur Veranstaltung.
@@ -132,9 +135,10 @@ import { mdiCalendarPlus, mdiDownload } from '@mdi/js'
  * innerhalb des Balkens: Text, der danebensteht, laesst einen Termin laenger
  * aussehen, als er ist.
  *
- * Bewusst (noch) nicht im Menü verlinkt. Die Seite muss deshalb in
- * nuxt.config.ts unter `prerender:routes` stehen, sonst findet der Crawler sie
- * beim `generate` nicht.
+ * Erreichbar über den Umschalter Liste/Kalender (ecAnsichtWechsel) auf
+ * /veranstaltungen und über den Footer. Zusätzlich steht die Seite in
+ * nuxt.config.ts unter `prerender:routes`, damit sie unabhängig vom Crawler
+ * mitgerendert wird.
  */
 const { data: rohdaten } = await useAsyncData('kalenderTermine', async () => {
   const veranstaltungen = await queryCollection('veranstaltung')
