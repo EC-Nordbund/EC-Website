@@ -14,8 +14,8 @@
         .text-overline.text-primary SPENDENKAMPAGNE
         h2.text-h4.font-weight-bold.mb-3(:id='`${campaign.id}-title`')
           | {{ campaign.title }}
-        p.text-body-1.text-medium-emphasis.campaign-intro(v-if='campaign.intro')
-          | {{ campaign.intro }}
+        .text-body-1.text-medium-emphasis.campaign-intro(v-if='campaign.intro')
+          MDC(:value='campaign.intro')
 
       section.campaign-barometer(:aria-label='`Spendenbarometer: ${campaign.title}`')
         .d-flex.flex-wrap.justify-space-between.align-end.ga-4.mb-5
@@ -47,10 +47,6 @@
             aria-hidden='true'
           )
 
-        .campaign-meter__scale
-          span 0 €
-          span Ziel {{ formatMoney(campaign.target) }}
-
         .campaign-legend(aria-label='Finanzierungsquellen und Beträge')
           .campaign-legend__row(
             v-for='source in campaign.visibleSources',
@@ -70,14 +66,18 @@
           | {{ campaign.progressPct }} % des Spendenziels sind erreicht.
 
       section.campaign-description(v-if='campaign.description')
-        h3.text-h5.font-weight-bold.mb-3 Gemeinsam Jugendarbeit stärken
-        p.text-body-1.text-medium-emphasis.mb-0
-          | {{ campaign.description }}
+        h3.text-h5.font-weight-bold.mb-3
+          | {{ campaign.descriptionTitle || 'Gemeinsam Jugendarbeit stärken' }}
+        .text-body-1.campaign-formatted-text.mb-0
+          MDC(:value='campaign.description')
 
       section.campaign-support(v-if='hasCampaignSupport(campaign)')
         .campaign-support__payment(v-if='campaign.donation.bankName || campaign.donation.iban')
           h3.text-h5.font-weight-bold.mb-4 Für diese Kampagne spenden
           dl.campaign-account
+            .campaign-account__row(v-if='campaign.donation.recipient')
+              dt Empfänger
+              dd {{ campaign.donation.recipient }}
             .campaign-account__row(v-if='campaign.donation.bankName')
               dt Bank
               dd {{ campaign.donation.bankName }}
@@ -105,31 +105,31 @@
               :prepend-icon='mdiContentCopy',
               @click='copyValue(campaign.donation.purpose, "Verwendungszweck")'
             ) Verwendungszweck kopieren
-
-        .campaign-support__contact(v-if='hasContact(campaign)')
-          h3.text-h5.font-weight-bold.mb-4 Kontakt
-          .d-flex.align-center.ga-4
-            v-img.campaign-contact__photo(
-              v-if='campaign.contact.photo',
-              :src='campaign.contact.photo',
-              :alt='campaign.contact.name || "Kontaktperson"',
-              cover
+          .text-body-2.campaign-formatted-text.mt-4(v-if='campaign.donation.infoText')
+            MDC(:value='campaign.donation.infoText')
+          .campaign-qr-grid(v-if='campaign.donation.qrCode || campaign.donation.qrText')
+            v-img(
+              v-if='campaign.donation.qrCode',
+              :src='campaign.donation.qrCode',
+              :alt='"QR-Code für die Spende"',
+              width='140',
+              height='140',
+              class='campaign-qr-image',
+              contain
             )
-            div
-              p.font-weight-bold.mb-1(v-if='campaign.contact.name')
-                | {{ campaign.contact.name }}
-              a.d-block.mb-1(v-if='campaign.contact.email', :href='`mailto:${campaign.contact.email}`')
-                | {{ campaign.contact.email }}
-              a.d-block(v-if='campaign.contact.phone', :href='`tel:${campaign.contact.phone}`')
-                | {{ campaign.contact.phone }}
+            .campaign-qr-grid__text(v-if='campaign.donation.qrText')
+              MDC(:value='campaign.donation.qrText')
 
     section.regular-donations(aria-labelledby='regular-donations-title')
       .text-overline.text-primary ALLGEMEINE UNTERSTÜTZUNG
       h2#regular-donations-title.text-h4.font-weight-bold.mb-3
         | {{ regularDonations.title }}
-      p.text-body-1.text-medium-emphasis(v-if='regularDonations.description')
-        | {{ regularDonations.description }}
+      .text-body-1.campaign-formatted-text(v-if='regularDonations.description')
+        MDC(:value='regularDonations.description')
       dl.campaign-account
+        .campaign-account__row(v-if='regularDonations.recipient')
+          dt Empfänger
+          dd {{ regularDonations.recipient }}
         .campaign-account__row(v-if='regularDonations.bankName')
           dt Bank
           dd {{ regularDonations.bankName }}
@@ -157,6 +157,37 @@
           :prepend-icon='mdiContentCopy',
           @click='copyValue(regularDonations.purpose, "Verwendungszweck")'
         ) Verwendungszweck kopieren
+      .text-body-2.campaign-formatted-text.mt-4(v-if='regularDonations.infoText')
+        MDC(:value='regularDonations.infoText')
+      .campaign-qr-grid(v-if='regularDonations.qrCode || regularDonations.qrText')
+        v-img(
+          v-if='regularDonations.qrCode',
+          :src='regularDonations.qrCode',
+          :alt='"QR-Code für die Spende"',
+          width='140',
+          height='140',
+          class='campaign-qr-image',
+          contain
+        )
+        .campaign-qr-grid__text
+          .text-body-2.campaign-formatted-text(v-if='regularDonations.qrText')
+            MDC(:value='regularDonations.qrText')
+      .text-body-2.campaign-formatted-text.mt-4(v-if='regularDonations.afterQrText')
+        MDC(:value='regularDonations.afterQrText')
+
+    section.campaign-contacts(v-if='campaignContacts.length')
+      h2.text-h4.font-weight-bold.mb-5 Kontakt
+      .campaign-contact(v-for='contact in campaignContacts', :key='contact.key')
+        v-img.campaign-contact__photo(
+          v-if='contact.photo',
+          :src='contact.photo',
+          :alt='contact.name || "Kontaktperson"',
+          cover
+        )
+        div.campaign-contact__details
+          p.font-weight-bold.mb-1(v-if='contact.name') {{ contact.name }}
+          a.d-block.mb-1(v-if='contact.email', :href='`mailto:${contact.email}`') {{ contact.email }}
+          a.d-block(v-if='contact.phone', :href='`tel:${contact.phone}`') {{ contact.phone }}
 
     v-snackbar(v-model='copySnackbar', :timeout='2500')
       | {{ copyMessage }}
@@ -172,10 +203,11 @@ interface CampaignView {
   id: string
   title: string
   intro: string
+  descriptionTitle: string
   description: string
   target: number
   updatedAt: string
-  donation: { bankName: string; iban: string; bic: string; purpose: string }
+  donation: { recipient: string; bankName: string; iban: string; bic: string; purpose: string; infoText: string; qrCode: string; qrText: string }
   contact: { name: string; email: string; phone: string; photo: string }
   visibleSources: { name: string; amount: number; color: string }[]
   collectedAmount: number
@@ -188,15 +220,20 @@ const fallbackCampaigns = [
     title: 'Eine halbe Stelle, die viel bewegt',
     intro:
       'Für eine weitere 50%-Jugendreferentenstelle möchten wir die Finanzierung der nächsten zwei Jahre gemeinsam sichern.',
+    descriptionTitle: 'Gemeinsam Jugendarbeit stärken',
     description:
       'Eine zusätzliche Jugendreferentenstelle schafft mehr Raum für junge Menschen, begleitet Ehrenamtliche und stärkt die Arbeit des EC-Nordbunds. Für die Finanzierung über zwei Jahre werden insgesamt 72.000 Euro benötigt.',
     target: 72000,
     updatedAt: '15.10.2026',
     donation: {
+      recipient: 'EC-Nordbund',
       bankName: 'Sparkasse Südholstein',
       iban: 'DE47 2305 1030 0510 8336 43',
       bic: 'NOLADE21SHO',
       purpose: 'Spendenkampagne Jugendreferentenstelle',
+      infoText: '',
+      qrCode: '',
+      qrText: '',
     },
     contact: { name: '', email: '', phone: '', photo: '' },
     sources: [
@@ -210,6 +247,7 @@ const fallbackCampaigns = [
 ]
 
 const fallbackRegularDonations = {
+  recipient: 'EC-Nordbund',
   title: 'Regulär spenden',
   description:
     'Mit einer allgemeinen Spende unterstützt du die laufende Kinder- und Jugendarbeit des EC-Nordbunds.',
@@ -217,6 +255,10 @@ const fallbackRegularDonations = {
   iban: 'DE47 2305 1030 0510 8336 43',
   bic: 'NOLADE21SHO',
   purpose: 'Allgemeine Spende EC-Nordbund',
+  infoText: '',
+  qrCode: '',
+  qrText: '',
+  afterQrText: '',
 }
 
 const { data: campaignData } = await useAsyncData('spendenkampagne', () =>
@@ -244,14 +286,19 @@ const campaigns = computed<CampaignView[]>(() =>
         id: `campaign-${index}`,
         title: campaign.title || 'Spendenkampagne',
         intro: campaign.intro || '',
+        descriptionTitle: campaign.descriptionTitle || 'Gemeinsam Jugendarbeit stärken',
         description: campaign.description || '',
         target,
         updatedAt: campaign.updatedAt || '',
         donation: {
+          recipient: donation?.recipient || '',
           bankName: donation?.bankName || '',
           iban: donation?.iban || '',
           bic: donation?.bic || '',
           purpose: donation?.purpose || '',
+          infoText: donation?.infoText || '',
+          qrCode: donation?.qrCode || '',
+          qrText: donation?.qrText || '',
         },
         contact: {
           name: contact?.name || '',
@@ -271,6 +318,9 @@ const campaigns = computed<CampaignView[]>(() =>
 )
 
 const regularDonations = computed(() => ({
+  recipient:
+    campaignData.value?.regularDonations?.recipient ||
+    fallbackRegularDonations.recipient,
   title:
     campaignData.value?.regularDonations?.title ||
     fallbackRegularDonations.title,
@@ -287,13 +337,40 @@ const regularDonations = computed(() => ({
   purpose:
     campaignData.value?.regularDonations?.purpose ||
     fallbackRegularDonations.purpose,
+  infoText:
+    campaignData.value?.regularDonations?.infoText ||
+    fallbackRegularDonations.infoText,
+  qrCode:
+    campaignData.value?.regularDonations?.qrCode ||
+    fallbackRegularDonations.qrCode,
+  qrText:
+    campaignData.value?.regularDonations?.qrText ||
+    fallbackRegularDonations.qrText,
+  afterQrText:
+    campaignData.value?.regularDonations?.afterQrText ||
+    fallbackRegularDonations.afterQrText,
 }))
+
+const campaignContacts = computed(() =>
+  campaigns.value
+    .map((campaign, index) => ({
+      key: `campaign-contact-${index}`,
+      name: campaign.contact.name,
+      email: campaign.contact.email,
+      phone: campaign.contact.phone,
+      photo: campaign.contact.photo,
+    }))
+    .filter((contact) => contact.name || contact.email || contact.phone || contact.photo),
+)
 
 const hasCampaignSupport = (campaign: CampaignView) =>
   Boolean(
-    campaign.donation.bankName ||
+    campaign.donation.recipient ||
+      campaign.donation.bankName ||
       campaign.donation.iban ||
-      hasContact(campaign),
+      campaign.donation.infoText ||
+      campaign.donation.qrCode ||
+      campaign.donation.qrText,
   )
 const hasContact = (campaign: CampaignView) =>
   Object.values(campaign.contact).some(Boolean)
@@ -363,6 +440,7 @@ useSeoMeta({
 .campaign-intro {
   max-width: 650px;
   margin: 0 auto;
+  color: rgba(0, 0, 0, 0.82);
 }
 
 .campaign-barometer {
@@ -474,6 +552,7 @@ useSeoMeta({
 .campaign-description {
   max-width: 760px;
   margin: 44px auto 0;
+    color: rgba(0, 0, 0, 0.82);
 }
 
 .campaign-support {
@@ -524,6 +603,70 @@ useSeoMeta({
   border-radius: 50%;
 }
 
+  .campaign-contact__photo :deep(.v-img__img) {
+    object-position: center;
+  }
+
+  .campaign-formatted-text {
+    color: rgba(0, 0, 0, 0.82);
+  }
+
+  .campaign-formatted-text :deep(p) {
+    margin: 0 0 0.75em;
+  }
+
+  .campaign-formatted-text :deep(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .campaign-formatted-text :deep(ul),
+  .campaign-formatted-text :deep(ol) {
+    margin: 0 0 0.75em;
+    padding-left: 1.25em;
+  }
+
+  .campaign-qr-grid {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+    margin-top: 18px;
+  }
+
+  .campaign-qr-grid__text {
+    min-width: 0;
+  }
+
+  .campaign-qr-image {
+    width: 140px !important;
+    height: 140px !important;
+    flex: 0 0 140px;
+  }
+
+  .campaign-contacts {
+    max-width: 760px;
+    margin: 56px auto 0;
+  }
+
+  .campaign-contact {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+
+  .campaign-contact__photo {
+    object-fit: cover;
+  }
+
+  .campaign-contact__photo :deep(.v-responsive__sizer) {
+    display: none;
+  }
+
+  .campaign-contact__details {
+    min-width: 0;
+  }
+
 @media (max-width: 600px) {
   .campaign-heading {
     margin-bottom: 32px;
@@ -546,6 +689,21 @@ useSeoMeta({
   .campaign-account__row {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+
+  .campaign-qr-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .campaign-contact {
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .campaign-contact__photo {
+    width: 72px;
+    height: 72px;
+    flex-basis: 72px;
   }
 }
 
