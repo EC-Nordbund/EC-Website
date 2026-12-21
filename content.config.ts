@@ -162,15 +162,20 @@ const spendenkampagne = defineCollection({
           z.object({
             title: looseString.optional(),
             intro: looseString.optional(),
+            descriptionTitle: looseString.optional(),
             description: looseString.optional(),
             target: looseNumber,
             updatedAt: looseString.optional(),
             donation: z
               .object({
+                recipient: looseString.optional(),
                 bankName: looseString.optional(),
                 iban: looseString.optional(),
                 bic: looseString.optional(),
                 purpose: looseString.optional(),
+                infoText: looseString.optional(),
+                qrCode: looseString.optional(),
+                qrText: looseString.optional(),
               })
               .optional(),
             contact: z
@@ -197,10 +202,15 @@ const spendenkampagne = defineCollection({
         .object({
           title: looseString.optional(),
           description: looseString.optional(),
+          recipient: looseString.optional(),
           bankName: looseString.optional(),
           iban: looseString.optional(),
           bic: looseString.optional(),
           purpose: looseString.optional(),
+          infoText: looseString.optional(),
+          qrCode: looseString.optional(),
+          qrText: looseString.optional(),
+          afterQrText: looseString.optional(),
         })
         .optional(),
     })

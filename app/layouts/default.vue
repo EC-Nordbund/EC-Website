@@ -92,10 +92,11 @@ v-app
             v-btn(
               v-if='showDonationLink',
               to='/spenden/',
-              color='info',
+              color='#70b6d4',
               variant='flat',
               :size='mdAndUp ? "small" : "x-small"',
-              style='color: #17364b; text-transform: none',
+              rounded='pill',
+              style='color: #ffffff; text-transform: none',
               aria-label='Spendenkampagne'
             )
               v-icon.ml-n1.mr-n1(size='small', :icon='mdiHeart')
@@ -217,6 +218,13 @@ v-app
           h2 Spenden
           v-list.bg-transparent.px-0
             v-list-item.ml-n4(
+              @click='copy2clip("EC-Nordbund", "Empfänger")'
+            )
+              v-list-item-title EC-Nordbund
+              v-list-item-subtitle Empfänger
+              template(#append)
+                v-icon(size='small', title='Empfänger kopieren', :icon='mdiContentCopy')
+            v-list-item.ml-n4(
               @click='copy2clip("Sparkasse Südholstein", "Bank")'
             )
               v-list-item-title Sparkasse Südholstein
@@ -247,7 +255,7 @@ v-app
             v-list-item.ml-n4(to='/kalender')
               v-list-item-title
                 | Kalender
-            v-list-item.ml-n4(to='/spenden/')
+            v-list-item.ml-n4(v-if='showDonationLink', to='/spenden/')
               v-list-item-title
                 | Spenden
             v-list-item.ml-n4(to='/teilnahmebedingungen/')
