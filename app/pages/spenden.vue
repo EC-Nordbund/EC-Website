@@ -198,6 +198,21 @@
 import { computed, onMounted, ref } from 'vue'
 import { mdiContentCopy } from '@mdi/js'
 import copy from '~/helpers/copy'
+import { assetUrl } from '~/utils/assetUrl'
+
+const normalizeCmsImage = (path?: string | null) => {
+  if (!path || path.startsWith('blob:')) return ''
+
+  const cleaned = path.trim()
+    .replace(/^\/spenden\/spendenkampagne\//, '/spendenkampagne/')
+    .replace(/^spenden\/spendenkampagne\//, 'spendenkampagne/')
+
+  if (cleaned.startsWith('spendenkampagne/')) {
+    return `/${cleaned}`
+  }
+
+  return assetUrl(cleaned)
+}
 
 interface CampaignView {
   id: string
@@ -297,14 +312,14 @@ const campaigns = computed<CampaignView[]>(() =>
           bic: donation?.bic || '',
           purpose: donation?.purpose || '',
           infoText: donation?.infoText || '',
-          qrCode: donation?.qrCode || '',
+          qrCode: normalizeCmsImage(donation?.qrCode),
           qrText: donation?.qrText || '',
         },
         contact: {
           name: contact?.name || '',
           email: contact?.email || '',
           phone: contact?.phone || '',
-          photo: contact?.photo || '',
+          photo: normalizeCmsImage(contact?.photo),
         },
         visibleSources: sources
           .filter((source) => source.amount > 0)
@@ -340,9 +355,10 @@ const regularDonations = computed(() => ({
   infoText:
     campaignData.value?.regularDonations?.infoText ||
     fallbackRegularDonations.infoText,
-  qrCode:
+  qrCode: normalizeCmsImage(
     campaignData.value?.regularDonations?.qrCode ||
-    fallbackRegularDonations.qrCode,
+      fallbackRegularDonations.qrCode,
+  ),
   qrText:
     campaignData.value?.regularDonations?.qrText ||
     fallbackRegularDonations.qrText,
